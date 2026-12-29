@@ -5,6 +5,10 @@ Mod do Claude Code com o painel da sessão acima do prompt:
 - **Uso:** quanto do contexto a conversa já ocupa (com um ícone de previsão do tempo que escurece conforme enche), os limites de 5 horas e da semana com o tempo até zerar, se o cache do prompt ainda está quente e o botão *Clear & continue*.
 - **Rumo:** abaixo de um divisor, o issue de que a conversa trata, o issue pai e as PRs, cada um com número (link para o GitHub) e título. A linha em foco fica destacada.
 
+![O session-deck no VS Code: a linha de uso e, abaixo do divisor, o issue da conversa com o pai e as PRs](docs/vscode.png)
+
+No terminal:
+
 ```text
 ☁ 30%  295.8k/1M   5h 6% ↻3h40m   week 11% ↻1d 20h   cache warm 59m   [ Clear & continue ]
 ──────────────────────────────────────────────────────────────────────
