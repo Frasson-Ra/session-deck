@@ -1,0 +1,13 @@
+{
+  "name": "session-deck",
+  "owner": {
+    "name": "Raphael Frasson"
+  },
+  "plugins": [
+    {
+      "name": "session-deck",
+      "source": "./",
+      "description": "Uso da sessão e o issue da conversa, com o pai e as PRs, acima do prompt."
+    }
+  ]
+}
