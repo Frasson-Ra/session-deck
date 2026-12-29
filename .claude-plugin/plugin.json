@@ -1,7 +1,7 @@
 {
   "name": "session-deck",
   "version": "1.1.1",
-  "description": "Linha acima do prompt com o uso da sessão (contexto, limites, cache e Clear & continue) e, abaixo dela, o issue da conversa com o pai e as PRs.",
+  "description": "A line above the prompt with the session's usage (context, limits, cache and Clear & continue) and, below it, the conversation's issue with its parent and PRs.",
   "types": "./types/index.d.ts",
   "userConfig": {
     "cacheTtl": {

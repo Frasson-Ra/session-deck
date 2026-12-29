@@ -7,7 +7,7 @@
     {
       "name": "session-deck",
       "source": "./",
-      "description": "Uso da sessão e o issue da conversa, com o pai e as PRs, acima do prompt."
+      "description": "Session usage and the conversation's issue, with its parent and PRs, above the prompt."
     }
   ]
 }

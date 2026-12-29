@@ -1,94 +1,94 @@
 # session-deck
 
-Mod do Claude Code com o painel da sessão acima do prompt:
+A Claude Code mod that puts a session panel above the prompt:
 
-- **Uso:** quanto do contexto a conversa já ocupa (com um ícone de previsão do tempo que escurece conforme enche), os limites de 5 horas e da semana com o tempo até zerar, se o cache do prompt ainda está quente e o botão *Clear & continue*.
-- **Rumo:** abaixo de um divisor, o issue de que a conversa trata, o issue pai e as PRs, cada um com número (link para o GitHub) e título. A linha em foco fica destacada.
+- **Usage:** how much of the context window the conversation already fills (with a weather icon that darkens as it fills), the 5-hour and weekly limits with the time until they reset, whether the prompt cache is still warm, and a *Clear & continue* button.
+- **Heading:** below a divider, the issue the conversation is about, its parent issue and its pull requests, each with its number (a link to GitHub) and title. The row in focus is highlighted.
 
-![O session-deck no VS Code: a linha de uso e, abaixo do divisor, o issue da conversa com o pai e as PRs](docs/vscode.png)
+![session-deck in VS Code: the usage line and, below the divider, the parent issue, the session's issue and its pull requests](docs/vscode.png)
 
-No terminal:
+In the terminal:
 
 ```text
 ☁ 30%  295.8k/1M   5h 6% ↻3h40m   week 11% ↻1d 20h   cache warm 59m   [ Clear & continue ]
 ──────────────────────────────────────────────────────────────────────
-○ #12 Painel da sessão
-└ ◉ #34 mostrar o issue da conversa
-  ├ ◌ #41 árvore com o pai e as PRs
-  ├ ● #45 destacar a PR em foco ◂
+○ #12 Session panel
+└ ◉ #34 Show the conversation's issue
+  ├ ◌ #41 Tree with the parent and the PRs
+  ├ ● #45 Highlight the PR in focus ◂
   └ +2 PRs
 ```
 
-## Instalar
+## Install
 
 ```bash
 claude plugin marketplace add Frasson-Ra/session-deck
 claude plugin install session-deck@session-deck
 ```
 
-Depois, `/reload-plugins` ou uma sessão nova. Precisa do `gh` autenticado (`gh auth status`), que é por onde o mod lê o GitHub.
+Then run `/reload-plugins` or start a new session. It needs an authenticated `gh` (`gh auth status`), which is how the mod reads GitHub.
 
-Se você usa outro mod que mostra o uso da sessão acima do prompt, desative-o, para não ver a informação duas vezes.
+If you use another mod that shows session usage above the prompt, turn it off so you don't see the same information twice.
 
-O cache do prompt dura 1 hora por padrão. Quem não usa o cache estendido pode trocar para 5 minutos na opção *Prompt cache lifetime* do mod, em `/plugin`.
+The prompt cache lasts 1 hour by default. If you don't use extended caching, switch it to 5 minutes in the mod's *Prompt cache lifetime* option, under `/plugin`.
 
-## Atualizar
+## Update
 
-Para pegar a versão mais nova:
+To get the latest version:
 
 ```bash
 claude plugin marketplace update session-deck
 claude plugin update session-deck@session-deck
 ```
 
-## Desenvolver
+## Develop
 
-Clone o repositório, mude o mod e suba a `version` em `.claude-plugin/plugin.json`. Para testar: `claude plugin validate .` e `claude plugin test .`.
+Clone the repository, change the mod and bump `version` in `.claude-plugin/plugin.json`. To test: `claude plugin validate .` and `claude plugin test .`.
 
 ## Clear & continue
 
-O botão resume a conversa, limpa a sessão e começa uma nova a partir do resumo, sem perder o fio. Antes, ele pede confirmação e avisa se o cache está quente (sai barato) ou frio (sai mais caro). Nada é limpo antes de o resumo existir; se a limpeza falhar, o resumo vai para a área de transferência.
+The button summarizes the conversation, clears the session and starts a new one from the summary, without losing the thread. It asks for confirmation first and says whether the cache is warm (cheap) or cold (costs more). Nothing is cleared before the summary exists; if clearing fails, the summary goes to the clipboard.
 
-## De onde vêm o issue e as PRs
+## Where the issue and the PRs come from
 
-Da própria conversa, não da branch: cada sessão mostra o que ela mesma está tratando, mesmo com várias sessões abertas na mesma pasta. Vale a referência mais recente entre:
+From the conversation itself, not from the branch: each session shows what it is working on, even with several sessions open in the same folder. The most recent reference wins, among:
 
-- um link do GitHub para issue ou PR que você escreveu;
-- `issue 243`, `PR 250` ou `#243` nas suas mensagens;
-- um `gh issue ...` ou `gh pr ...` com número que o Claude rodou, e o link que um `gh issue create` ou `gh pr create` devolveu;
-- um `git checkout`, `git switch` ou `git push` que o Claude rodou: vale a PR cuja branch é aquela (via `gh pr list --head`). Num `git push` sem branch, vale a branch que a saída do comando mostra.
+- a GitHub link to an issue or PR that you wrote;
+- `issue 243`, `PR 250` or `#243` in your messages;
+- a `gh issue ...` or `gh pr ...` command with a number that Claude ran, and the link a `gh issue create` or `gh pr create` returned;
+- a `git checkout`, `git switch` or `git push` that Claude ran: the PR whose branch that is (via `gh pr list --head`). For a `git push` with no branch, the branch shown in the command's output.
 
-As palavras do Claude e os blocos marcados com tags (lembretes, contexto colado) não contam.
+Claude's own words and tagged blocks (reminders, pasted context) don't count.
 
-Com o número, o mod pergunta ao GitHub (via `gh api`) se é issue ou PR e busca o par:
+With the number, the mod asks GitHub (via `gh api`) whether it is an issue or a PR and fetches the rest:
 
-- **Issue:** traz o pai e as PRs dele, uma por linha, da mais antiga para a mais nova: as que o GitHub liga ao issue e as que citam o issue no título no formato `(#243)`. O GitHub só liga PR a issue quando a PR vai para a branch padrão. Até 4 PRs, aparecem todas. Com 5 ou mais, aparecem 3 (a em foco, depois as abertas, as com merge e as fechadas, das mais novas para as mais antigas) e um `+N PRs` com link para a busca no GitHub.
-- **PR:** traz o issue que ela fecha ou, sem isso, o issue citado no título, e com ele as outras PRs desse issue.
+- **Issue:** its parent and its PRs, one per row, oldest first: those GitHub links to the issue and those that name the issue in their title as `(#243)`. GitHub only links a PR to an issue when the PR targets the default branch. Up to 4 PRs, all of them show. With 5 or more, 3 show (the one in focus, then open, merged and closed ones, newest first) followed by a `+N PRs` link to the search on GitHub.
+- **PR:** the issue it closes or, failing that, the issue named in its title, and with it that issue's other PRs.
 
-O item em foco é a referência mais recente: o issue ou uma das PRs. A leitura acontece quando você envia uma mensagem, quando o Claude roda um desses comandos e ao fim de cada turno. Ao fim do turno a PR é consultada de novo, para acompanhar a abertura, o "ready for review" e o merge. Um `/clear` limpa a árvore.
+The item in focus is the most recent reference: the issue or one of the PRs. The conversation is read when you send a message, when Claude runs one of those commands and at the end of each turn. At the end of a turn the PRs are fetched again, to follow opening, "ready for review" and merging. A `/clear` empties the tree.
 
-## Aparência
+## Appearance
 
-O painel inteiro usa seis cores próprias, em tons que se leem no tema escuro e no claro: verde `#1F9D55`, cinza `#7D8590`, amarelo `#C98A00`, laranja `#D9622B`, vermelho `#E0464E` e roxo `#9A5CF0`. A mesma cor tem o mesmo sentido na linha de uso e na árvore.
+The whole panel uses six colors of its own, in tones that read on both dark and light themes: green `#1F9D55`, gray `#7D8590`, yellow `#C98A00`, orange `#D9622B`, red `#E0464E` and purple `#9A5CF0`. A color means the same thing in the usage line and in the tree.
 
-O contexto e os limites de 5 horas e da semana seguem uma régua só:
+The context and the 5-hour and weekly limits all follow one scale:
 
-| Ocupação | Cor | Ícone do contexto |
+| Used | Color | Context icon |
 |---|---|---|
-| 0 a 24% | verde | ☀ |
-| 25 a 49% | cinza | ☁ |
-| 50 a 74% | amarelo | ☂ |
-| 75 a 89% | laranja | ☇ |
-| 90% ou mais | vermelho | ↯ |
+| 0 to 24% | green | ☀ |
+| 25 to 49% | gray | ☁ |
+| 50 to 74% | yellow | ☂ |
+| 75 to 89% | orange | ☇ |
+| 90% or more | red | ↯ |
 
-O cache quente aparece em verde e o frio em amarelo.
+A warm cache shows in green and a cold one in yellow.
 
-Os ícones dão a cor: pai em cinza e issue em verde. A PR segue o estado no GitHub: aberta em verde, rascunho em cinza, com merge em roxo e fechada em vermelho. Os números, que são links, ficam no azul padrão de link, e os títulos aparecem ao lado, cortados com reticências quando falta espaço.
+The icons carry the color: the parent in gray and the session's issue in green. A PR follows its state on GitHub: open in green, draft in gray, merged in purple and closed in red. The numbers, which are links, keep the standard link blue, and the titles sit beside them, cut with an ellipsis when space runs out.
 
-No VS Code, no desktop e no celular os ícones são os da [Lucide](https://lucide.dev) (circle-dot-dashed para o pai, circle-dot para o issue, git-pull-request, git-pull-request-draft, git-merge e git-pull-request-closed; licença ISC). O ponto central do ícone do issue pisca devagar. A linha em foco ganha um fundo sutil e o título em destaque; os ícones ficam como a Lucide os desenha. Um traço fino separa a linha de uso da árvore.
+In VS Code, the desktop app and mobile the icons are [Lucide](https://lucide.dev)'s (circle-dot-dashed for the parent, circle-dot for the issue, git-pull-request, git-pull-request-draft, git-merge and git-pull-request-closed; ISC license). The center dot of the issue's icon slowly blinks. The row in focus gets a subtle background and a highlighted title; its icon stays as Lucide draws it. A thin line separates the usage line from the tree.
 
-O terminal não desenha SVG e usa símbolos de uma coluna de largura, para a árvore ficar alinhada: `○` pai, `◉` issue, `◌` rascunho, `●` aberta, `×` fechada e `◆` com merge. A linha em foco tem o título em negrito e `◂` no fim, e uma linha de `─` separa o uso da árvore.
+The terminal draws no SVG and uses one-cell-wide symbols so the tree stays aligned: `○` parent, `◉` issue, `◌` draft, `●` open, `×` closed and `◆` merged. The row in focus has a bold title and `◂` at its end, and a line of `─` separates usage from the tree.
 
-## Licença
+## License
 
 [MIT](LICENSE).
