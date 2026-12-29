@@ -114,20 +114,24 @@ export const sameRef = (a: Ref | null, b: Ref | null) =>
     ? a.kind === b.kind && a.branch === b.branch
     : a.number === b.number && (a.repo ?? '') === (b.repo ?? ''))
 
-// The pull requests the tree shows when there are more than fit: the one in
-// focus always, then those still open, then merged, then closed, newest first;
-// shown oldest first. `hidden` is how many were left out. Up to MAX_PRS all show:
-// a "+1" would take the same line as the pull request it hides.
+// The pull requests the tree shows, ordered by status: waiting for review
+// (open), then draft, then merged, then closed; oldest first within a status.
+// Up to MAX_PRS all show: a "+1" would take the same line as the pull request it
+// hides. Past that, SHOWN_PRS are kept: the one in focus always, then by status,
+// newest first. `hidden` is how many were left out.
 export const MAX_PRS = 4
 export const SHOWN_PRS = 3
-export const prsToShow = <P extends { number: number; state: string }>(all: readonly P[], focused: number | null) => {
-  const rank = (p: P) => (p.number === focused ? 0 : p.state === 'OPEN' ? 1 : p.state === 'MERGED' ? 2 : 3)
+type Listed = { number: number; state: string; isDraft?: boolean }
+const statusRank = (p: Listed) => (p.state === 'MERGED' ? 2 : p.state === 'CLOSED' ? 3 : p.isDraft === true ? 1 : 0)
+const byStatus = (a: Listed, b: Listed) => statusRank(a) - statusRank(b) || a.number - b.number
+export const prsToShow = <P extends Listed>(all: readonly P[], focused: number | null) => {
   if (all.length <= MAX_PRS) {
-    return { shown: [...all].sort((a, b) => a.number - b.number), hidden: 0 }
+    return { shown: [...all].sort(byStatus), hidden: 0 }
   }
-  const kept = [...all].sort((a, b) => rank(a) - rank(b) || b.number - a.number).slice(0, SHOWN_PRS)
+  const keep = (p: P) => (p.number === focused ? -1 : statusRank(p))
+  const kept = [...all].sort((a, b) => keep(a) - keep(b) || b.number - a.number).slice(0, SHOWN_PRS)
 
-  return { shown: kept.sort((a, b) => a.number - b.number), hidden: all.length - kept.length }
+  return { shown: kept.sort(byStatus), hidden: all.length - kept.length }
 }
 
 // The issue a pull request's title names, the common way: "... (#243)".

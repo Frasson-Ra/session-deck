@@ -1,6 +1,6 @@
 {
   "name": "session-deck",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "A line above the prompt with the session's usage (context, limits, cache and Clear & continue) and, below it, the conversation's issue with its parent and PRs.",
   "types": "./types/index.d.ts",
   "userConfig": {

@@ -5,7 +5,7 @@ A Claude Code mod that puts a session panel above the prompt:
 - **Usage:** how much of the context window the conversation already fills (with a weather icon that darkens as it fills), the 5-hour and weekly limits with the time until they reset, whether the prompt cache is still warm, and a *Clear & continue* button.
 - **Heading:** below a divider, the issue the conversation is about, its parent issue and its pull requests, each with its number (a link to GitHub) and title. The row in focus is highlighted.
 
-![session-deck in VS Code: the usage line and, below the divider, the parent issue, the session's issue and its pull requests](docs/panel-vscode.png)
+![session-deck in VS Code: the usage line and, below the divider, the parent issue, the session's issue and its pull requests](docs/panel-vscode-1.1.2.png)
 
 In the terminal:
 
@@ -14,8 +14,8 @@ In the terminal:
 ──────────────────────────────────────────────────────────────────────
 ○ #12 Session panel
 └ ◉ #34 Show the conversation's issue
-  ├ ◌ #41 Tree with the parent and the PRs
   ├ ● #45 Highlight the PR in focus ◂
+  ├ ◌ #41 Tree with the parent and the PRs
   └ +2 PRs
 ```
 
@@ -62,7 +62,7 @@ Claude's own words and tagged blocks (reminders, pasted context) don't count.
 
 With the number, the mod asks GitHub (via `gh api`) whether it is an issue or a PR and fetches the rest:
 
-- **Issue:** its parent and its PRs, one per row, oldest first: those GitHub links to the issue and those that name the issue in their title as `(#243)`. GitHub only links a PR to an issue when the PR targets the default branch. Up to 4 PRs, all of them show. With 5 or more, 3 show (the one in focus, then open, merged and closed ones, newest first) followed by a `+N PRs` link to the search on GitHub.
+- **Issue:** its parent and its PRs, one per row, by status (waiting for review, then draft, then merged, then closed) and oldest first within a status: those GitHub links to the issue and those that name the issue in their title as `(#243)`. GitHub only links a PR to an issue when the PR targets the default branch. Up to 4 PRs, all of them show. With 5 or more, 3 show (the one in focus, then by status, newest first) followed by a `+N PRs` link to the search on GitHub.
 - **PR:** the issue it closes or, failing that, the issue named in its title, and with it that issue's other PRs.
 
 The item in focus is the most recent reference: the issue or one of the PRs. The conversation is read when you send a message, when Claude runs one of those commands and at the end of each turn. At the end of a turn the PRs are fetched again, to follow opening, "ready for review" and merging. A `/clear` empties the tree.

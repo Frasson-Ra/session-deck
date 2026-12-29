@@ -595,16 +595,18 @@ test('a command written inside text is not one that ran', () => {
   expect(run('git add . && git commit -m "x" && gh pr view 255 --json title')).toEqual({ number: 255, kind: 'pr' })
 })
 
-test('the pull requests kept are the one in focus, then the live ones, newest first', () => {
-  const p = (number: number, state: string) => ({ number, state })
-  const all = [p(1, 'OPEN'), p(2, 'CLOSED'), p(3, 'MERGED'), p(4, 'OPEN'), p(5, 'CLOSED')]
-  expect(prsToShow(all, null)).toEqual({ shown: [p(1, 'OPEN'), p(3, 'MERGED'), p(4, 'OPEN')], hidden: 2 })
-  expect(prsToShow(all, 2)).toEqual({ shown: [p(1, 'OPEN'), p(2, 'CLOSED'), p(4, 'OPEN')], hidden: 2 })
+test('past four, the pull requests kept are the one in focus, then by status, newest first', () => {
+  const p = (number: number, state: string, isDraft = false) => ({ number, state, isDraft })
+  const all = [p(1, 'OPEN'), p(2, 'CLOSED'), p(3, 'MERGED'), p(4, 'OPEN', true), p(5, 'CLOSED')]
+  expect(prsToShow(all, null)).toEqual({ shown: [p(1, 'OPEN'), p(4, 'OPEN', true), p(3, 'MERGED')], hidden: 2 })
+  expect(prsToShow(all, 2)).toEqual({ shown: [p(1, 'OPEN'), p(4, 'OPEN', true), p(2, 'CLOSED')], hidden: 2 })
   expect(prsToShow(all.slice(0, 2), null)).toEqual({ shown: all.slice(0, 2), hidden: 0 })
 })
 
-test('four pull requests all show, with no count', () => {
-  const p = (number: number, state: string) => ({ number, state })
-  const four = [p(4, 'CLOSED'), p(1, 'OPEN'), p(3, 'CLOSED'), p(2, 'MERGED')]
-  expect(prsToShow(four, null)).toEqual({ shown: [p(1, 'OPEN'), p(2, 'MERGED'), p(3, 'CLOSED'), p(4, 'CLOSED')], hidden: 0 })
+test('pull requests show waiting for review, then draft, then merged, then closed', () => {
+  const p = (number: number, state: string, isDraft = false) => ({ number, state, isDraft })
+  const four = [p(1, 'CLOSED'), p(2, 'MERGED'), p(3, 'OPEN', true), p(4, 'OPEN')]
+  expect(prsToShow(four, null)).toEqual({ shown: [p(4, 'OPEN'), p(3, 'OPEN', true), p(2, 'MERGED'), p(1, 'CLOSED')], hidden: 0 })
+  const twoOpen = [p(6, 'OPEN'), p(5, 'CLOSED'), p(2, 'OPEN')]
+  expect(prsToShow(twoOpen, null).shown.map(x => x.number)).toEqual([2, 6, 5])
 })
