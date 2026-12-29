@@ -5,7 +5,7 @@ A Claude Code mod that puts a session panel above the prompt:
 - **Usage:** how much of the context window the conversation already fills (with a weather icon that darkens as it fills), the 5-hour and weekly limits with the time until they reset, whether the prompt cache is still warm, and a *Clear & continue* button.
 - **Heading:** below a divider, the issue the conversation is about, its parent issue and its pull requests, each with its number (a link to GitHub) and title. The row in focus is highlighted.
 
-![session-deck in VS Code: the usage line and, below the divider, the parent issue, the session's issue and its pull requests](docs/vscode.png)
+![session-deck in VS Code: the usage line and, below the divider, the parent issue, the session's issue and its pull requests](docs/panel-vscode.png)
 
 In the terminal:
 
