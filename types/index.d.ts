@@ -52,6 +52,8 @@ declare module 'claude-code' {
       focused: number | null
       // The newest transcript row already read.
       cursor: string
+      // Whether the panel shows: /session-deck 1 and 0, kept across sessions.
+      isShown: boolean
     }
   }
 }

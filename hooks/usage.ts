@@ -28,7 +28,7 @@ type Sky = { icon: string; color: string }
 export function skyOf(percent: number): Sky {
   const band = BANDS.findIndex(b => percent < b.below)
 
-  return { icon: band === -1 ? '↯' : ICONS[band], color: toneOf(percent) }
+  return { icon: ICONS[band] ?? '↯', color: toneOf(percent) }
 }
 
 // A token count in a few characters: 950, 134.4k, 1M.
@@ -147,3 +147,14 @@ Pick up from "Next steps", and ask me before any step that needs my decision or 
 <summary>
 ${summary}
 </summary>`
+
+// What /session-deck makes of its argument: 1 or on shows the panel, 0 or off
+// hides it, nothing flips it; anything else is not understood.
+export const switchOf = (args: string, shown: boolean): boolean | null => {
+  const word = args.trim().toLowerCase()
+  if (word === '') {
+    return !shown
+  }
+
+  return ['1', 'on'].includes(word) ? true : ['0', 'off'].includes(word) ? false : null
+}

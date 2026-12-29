@@ -3,7 +3,7 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
 import { clip, issueInTitle, lastRefAcross, lastRefIn, prsToShow, pushedBranch, sameRef } from './refs'
-import { cacheLifetime, cacheState, compact, inReadingOrder, PALETTE, skyOf, timeLeft, toneOf, turnOf, untilReset, windowName } from './usage'
+import { cacheLifetime, cacheState, compact, inReadingOrder, PALETTE, skyOf, switchOf, timeLeft, toneOf, turnOf, untilReset, windowName } from './usage'
 
 const NOW = Date.parse('2026-10-09T12:00:00Z')
 const MINUTE = 60_000
@@ -20,6 +20,8 @@ const BAND = {
     view: {},
   },
 } as const
+// A slash command typed at the prompt.
+const typed = (args: string) => ({ command: 'session-deck', args, origin: { kind: 'composer' as const }, presentation: { isFullscreen: false, columns: 110 } })
 const mount = ($: Engine, surface: 'terminal' | 'desktop' = 'desktop') => $.ui.mount({ plugin: 'session-deck', surface, ...BAND })
 
 test('the sky darkens as the context fills', () => {
@@ -87,6 +89,7 @@ function world(on: On, stored: Record<string, unknown> = {}) {
   const clock = mock.clock(on, { now: NOW })
   mock.store(on, stored)
   mock.env(on, {})
+  on('command.register', () => ({ value: { command: 'session-deck' } }))
   on('session.id', () => ({ value: 'abc' }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.measure', (_, e) => ({ changed: e.changed }))
@@ -145,6 +148,37 @@ test('nothing shows before there is something to show, nor over a survey', async
   await ui.redraw({ ...BAND.props, hasSurvey: true })
   expect(await ui.find({ type: 'Text', text: /^☂ 67%$/ })).toBeUndefined()
   await ui.unmount()
+})
+
+test('/session-deck 0 hides the panel, 1 brings it back, and the choice is kept', async ($, on) => {
+  world(on)
+  await busy($)
+  const ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: /^☂ 67%$/ })).toBeDefined()
+  const off = await $.command.run(typed('0'))
+  expect(off.text).toMatch(/hidden/)
+  expect(await ui.find({ type: 'Text', text: /^☂ 67%$/ })).toBeUndefined()
+  const odd = await $.command.run(typed('maybe'))
+  expect(odd.text).toMatch(/session-deck 1/)
+  expect(await ui.find({ type: 'Text', text: /^☂ 67%$/ })).toBeUndefined()
+  const back = await $.command.run(typed('1'))
+  expect(back.text).toMatch(/shown/)
+  expect(await ui.find({ type: 'Text', text: /^☂ 67%$/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a panel hidden in an earlier session starts hidden', async ($, on) => {
+  world(on, { shown: false })
+  await $.session.start({ cwd: '/work', surface: 'desktop', isInteractive: true })
+  await busy($)
+  const ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: /%/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('the switch reads 1, 0, on, off, and nothing as a flip', () => {
+  expect([switchOf('1', false), switchOf(' on ', false), switchOf('0', true), switchOf('OFF', true)]).toEqual([true, true, false, false])
+  expect([switchOf('', true), switchOf('', false), switchOf('2', true)]).toEqual([false, true, null])
 })
 
 // An hour of clock, a redraw every 15 seconds: slower than the default timeout on a busy machine.

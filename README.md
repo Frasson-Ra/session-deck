@@ -32,6 +32,18 @@ If you use another mod that shows session usage above the prompt, turn it off so
 
 The prompt cache lasts 1 hour by default. If you don't use extended caching, switch it to 5 minutes in the mod's *Prompt cache lifetime* option, under `/plugin`.
 
+## Show and hide
+
+```text
+/session-deck 0    hide the panel
+/session-deck 1    show it again
+/session-deck      flip it
+```
+
+`on` and `off` work too. The choice is kept across sessions; other sessions already open pick it up when they restart. While hidden, the mod makes no GitHub calls.
+
+To turn the mod off entirely instead, run `claude plugin disable session-deck@session-deck`.
+
 ## Update
 
 To get the latest version:

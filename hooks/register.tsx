@@ -12,6 +12,7 @@ import {
   compact,
   inReadingOrder,
   resumeWith,
+  switchOf,
   skyOf,
   toneOf,
   timeLeft,
@@ -36,11 +37,14 @@ const prs = atom({ plugin: 'session-deck', key: 'prs' } as const, [])
 const focus = atom({ plugin: 'session-deck', key: 'focus' } as const, null)
 const focused = atom({ plugin: 'session-deck', key: 'focused' } as const, null)
 const cursor = atom({ plugin: 'session-deck', key: 'cursor' } as const, '')
+const isShown = atom({ plugin: 'session-deck', key: 'isShown' } as const, true)
 
 // The store keeps the last turn, so a reload still knows the cache, and the
 // last summary Clear & continue wrote.
 const TURN_KEY = 'turn'
 const SUMMARY_KEY = 'summary'
+const SHOWN_KEY = 'shown'
+const COMMAND = 'session-deck'
 // How often the countdowns redraw.
 const TICK_MS = 15_000
 // How many of the newest transcript rows the first read looks through.
@@ -248,7 +252,9 @@ async function point($: EngineInterface, ref: Ref | null) {
     return
   }
   await update($, focus, () => ref)
-  void resolveFocus($, ref)
+  if (await read($, isShown)) {
+    void resolveFocus($, ref)
+  }
 }
 
 // The transcript's rows as the reader takes them. Tagged blocks (reminders,
@@ -365,6 +371,9 @@ export const register: Register = (on, options) => {
         })
         .catch(() => clock.cancel())
     })
+    await $.command.register({ name: COMMAND, description: 'Show (1) or hide (0) the session-deck panel' })
+    const stored = await $.store.get(SHOWN_KEY)
+    await update($, isShown, () => stored !== false)
     // A reload drops a Clear & continue under way.
     await update($, flow, (): Flow => 'idle')
     const kept = turnOf(await $.store.get(TURN_KEY), await $.session.id())
@@ -397,7 +406,7 @@ export const register: Register = (on, options) => {
       void readConversation($)
         .then(async () => {
           const ref = await read($, focus)
-          if (ref !== null) {
+          if (ref !== null && (await read($, isShown))) {
             await resolveFocus($, ref)
           }
         })
@@ -450,8 +459,35 @@ export const register: Register = (on, options) => {
     return result
   })
 
+  on('command.run', { command: COMMAND }, async ($, e) => {
+    try {
+      const wanted = switchOf(e.args, await read($, isShown))
+      if (wanted === null) {
+        return { text: 'Use /session-deck 1 to show the panel or /session-deck 0 to hide it.' }
+      }
+      await update($, isShown, () => wanted)
+      await $.store.set(SHOWN_KEY, wanted)
+      if (!wanted) {
+        return { text: 'session-deck hidden. /session-deck 1 shows it again.' }
+      }
+      // Back on: catch up with what the conversation pointed at meanwhile.
+      void readConversation($)
+        .then(async () => {
+          const ref = await read($, focus)
+          if (ref !== null) {
+            await resolveFocus($, ref)
+          }
+        })
+        .catch(() => undefined)
+
+      return { text: 'session-deck shown.' }
+    } catch (error) {
+      return { text: `session-deck could not switch: ${error instanceof Error ? error.message : String(error)}` }
+    }
+  })
+
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey) {
+    if (e.props.hasSurvey || !(await read($, isShown))) {
       return next(e)
     }
     const measured = await read($, context)
